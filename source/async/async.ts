@@ -64,10 +64,24 @@ export const coalesceOnRejection = async <
 /**
  * Wait a given period before continuing execution.
  * @param duration - How many milliseconds to wait.
+ * @param signal - Sleep will be resolved when abort is signaled.
  * @returns Nothing
  */
-export const sleep = (duration: number): Promise<void> => {
-	return new Promise((resolve) => setTimeout(resolve, duration));
+export const sleep = (
+	duration: number,
+	signal?: AbortSignal,
+): Promise<void> => {
+	return new Promise((resolve) => {
+		const timeoutId = setTimeout(resolve, duration);
+
+		const abortSleep = () => {
+			signal?.removeEventListener("abort", abortSleep);
+			clearTimeout(timeoutId);
+			resolve();
+		};
+
+		signal?.addEventListener("abort", abortSleep);
+	});
 };
 
 /**
@@ -75,6 +89,7 @@ export const sleep = (duration: number): Promise<void> => {
  * @param executable - The asynchronous function to execute.
  * @param retryDelay - The duration to wait after a failed execution.
  * @param retryCount - How often should the execution be retried?
+ * @param signal - Retries will be cancelled when abort is signaled.
  * @typeParam TExecutableReturn - The return type of the function.
  * @returns Whatever the function resolved to.
  */
@@ -84,15 +99,16 @@ export const retry = async <TExecutableReturn>(
 	>,
 	retryDelay = 0,
 	retryCount = 0,
+	signal?: AbortSignal,
 ): Promise<TExecutableReturn> => {
 	try {
 		return await executable();
 	} catch (error) {
 		if (0 < retryCount) {
 			if (0 < retryDelay) {
-				await sleep(retryDelay);
+				await sleep(retryDelay, signal);
 			}
-			return retry(executable, retryDelay, --retryCount);
+			return retry(executable, retryDelay, --retryCount, signal);
 		}
 		throw error;
 	}
