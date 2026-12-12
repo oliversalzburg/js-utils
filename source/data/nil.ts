@@ -94,29 +94,33 @@ export function mustExistAll<TSubject>(
 /**
  * Ensure that the passed subject is not nil; throw otherwise.
  * @param subject - A subject that is possibly nil.
+ * @param errorMessage - An optional error message to throw when the subject is nil.
  * @typeParam TSubject - The type of the subject.
  * @throws {@linkcode UnexpectedNilError} When the subject is nil.
  */
 export function assertExists<TSubject>(
 	subject: Maybe<TSubject>,
+	errorMessage?: string,
 ): asserts subject is TSubject {
 	if (isNil(subject)) {
-		throw new UnexpectedNilError();
+		throw new UnexpectedNilError(errorMessage);
 	}
 }
 
 /**
  * Ensure that the passed subjects are not nil; throw otherwise.
  * @param subjects - Subjects that are possibly nil.
+ * @param errorMessage - An optional error message to throw when a subject is nil.
  * @typeParam TSubject - The type of a subject.
  * @throws {@linkcode UnexpectedNilError} When a subject is nil.
  */
 export function assertExistsAll<TSubject>(
 	subjects: Array<Maybe<TSubject>>,
+	errorMessage?: string,
 ): asserts subjects is Array<TSubject> {
 	for (const subject of subjects) {
 		if (isNil(subject)) {
-			throw new UnexpectedNilError();
+			throw new UnexpectedNilError(errorMessage);
 		}
 	}
 }
