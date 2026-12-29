@@ -43,6 +43,8 @@ export const parseArgv = (
 						: true;
 				if (parts.groups.value === "") {
 					acc.prev = slot;
+				} else {
+					acc.prev = undefined;
 				}
 			}
 
